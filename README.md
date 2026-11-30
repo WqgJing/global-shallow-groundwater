@@ -1,30 +1,30 @@
-# Global Shallow Groundwater
+# global-shallow-groundwater
 
-Monthly water table depth (WTD) and groundwater recharge maps at 0.25°, 2024.
+Monthly maps of shallow water table depth and groundwater recharge at 0.25°, estimated from SMAP surface soil moisture.
 
-An XGBoost model is trained on synthetic soil moisture series from a 1D Richards
-equation FEM solver (water table as the lower boundary). It is then applied to
-SMAP soil moisture and GLDAS forcing to predict WTD. Recharge is computed by
-running the FEM forward with the predicted WTD.
+A 1-D Richards equation solver (finite elements, with the water table as the lower boundary) generates synthetic soil moisture series over a range of soils, climates and water table depths. An XGBoost model trained on these series predicts water table depth from SMAP soil moisture and GLDAS forcing. Recharge is then computed by running the solver forward with the predicted water table.
 
 ## Layout
 
     pipeline/   main workflow, run in order (SLURM wrappers in pipeline/slurm/)
-    fem/        Richards equation solver (NumPy and batched PyTorch), Feddes root uptake
-    scripts/    analysis, validation (USGS NWIS, Soylu et al.) and plotting
+    fem/        Richards equation solver (NumPy and batched PyTorch) with Feddes root uptake
+    scripts/    analysis, comparison with USGS wells, plots
 
-## Running
+## Usage
 
-    sbatch pipeline/slurm/01_extract_features.slurm   # SMAP + GLDAS + soil -> monthly features
-    sbatch pipeline/slurm/02_inference.slurm          # features -> WTD
-    sbatch pipeline/slurm/03_recharge.slurm           # WTD + GLDAS -> recharge (1-month spin-up)
+Set the paths in `pipeline/config.py`, then
+
+    sbatch pipeline/slurm/01_extract_features.slurm   # SMAP, GLDAS and soil -> monthly features
+    sbatch pipeline/slurm/02_inference.slurm          # features -> water table depth
+    sbatch pipeline/slurm/03_recharge.slurm           # water table depth and GLDAS -> recharge
     sbatch pipeline/slurm/04_plot.slurm               # maps
 
-`pipeline/00_train.py` retrains the model from the FEM training NPZs.
-Paths are set in `pipeline/config.py`.
+`pipeline/00_train.py` retrains the model from the solver output.
 
-Inputs (not tracked) go in `data/global/`: `smap_2024_full.parquet`,
-`gldas_2024_full.parquet`, `soil_global_montzka.csv` (van Genuchten parameters
-from Montzka et al., 2017). Outputs are written to `output/` and `figures/`.
+Input data are not included. Soil van Genuchten parameters are from Montzka et al. (2017).
 
-Environment: Python 3 with numpy, pandas, xgboost, torch, matplotlib, cartopy.
+## Requirements
+
+Python 3 with numpy, pandas, xgboost, torch, matplotlib and cartopy.
+
+The method is described in a paper under review at Water Resources Research.
