@@ -1,0 +1,23 @@
+# Large data files
+data/
+output/
+logs/
+figures/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+
+# macOS
+.DS_Store
+._*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*~
+
